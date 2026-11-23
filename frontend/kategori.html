@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="./dist/output.css" rel="stylesheet">
+</head>
+
+<body class="bg-gray-100 min-h-screen flex flex-col font-sans text-gray-800 overflow-x-hidden">
+
+    <header
+        class="bg-gray-300 flex flex-row justify-between items-center p-3 sm:p-4 border-b-2 border-gray-800 w-full sticky top-0 z-30">
+        <div class="flex items-center gap-2">
+            <button id="menuToggle"
+                class="md:hidden text-black focus:outline-none p-1 border border-gray-800 rounded bg-gray-200">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
+                    </path>
+                </svg>
+            </button>
+            <h2 class="text-base sm:text-xl font-bold text-black tracking-tight">SEWA ONLINE</h2>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3" id="headerAuthArea">
+            <span class="text-black text-xs sm:text-sm font-semibold hover:underline truncate max-w-30 sm:max-w-none">
+                <a href="index.html" id="userNameLink">Hai, DEAR!</a>
+            </span>
+        </div>
+    </header>
+
+    <div class="flex flex-1 w-full relative">
+
+        <aside id="sidebar"
+            class="fixed md:static inset-y-0 left-0 z-20 w-56 md:w-48 bg-white border-r-2 border-blue-900 flex flex-col justify-between py-4 shrink-0 transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out shadow-lg md:shadow-none top-14.25 md:top-0 h-[calc(100vh-57px)] md:h-auto">
+            <ul
+                class="text-center font-semibold text-black space-y-2 sm:space-y-4 uppercase tracking-wider text-xs sm:text-sm px-2 md:px-0">
+                <li>
+                    <button class="cursor-pointer  hover:bg-gray-100 py-2 w-full rounded md:rounded-none"
+                        onclick="Dash()">Dashboard</button>
+                </li>
+                <li>
+                    <button class="cursor-pointer hover:bg-gray-100 py-2 w-full rounded md:rounded-none"
+                        onclick="kat()">Kategori</button>
+                </li>
+                <li>
+                    <button class="cursor-pointer hover:bg-gray-100 py-2 w-full rounded md:rounded-none"
+                        onclick="alat()">alat</button>
+                </li>
+                <li>
+                    <button class="cursor-pointer hover:bg-gray-100 py-2 w-full rounded md:rounded-none"
+                        onclick="tambahalt()">Tambah alat</button>
+                </li>
+                <li>
+                    <button class="cursor-pointer hover:bg-gray-100 py-2 w-full rounded md:rounded-none"
+                        onclick="peminjaman()">peminjaman</button>
+                </li>
+                <li>
+                    <button class="cursor-pointer hover:bg-gray-100 py-2 w-full rounded md:rounded-none"
+                        onclick="tmbhpeminjaman()">tambah peminjaman</button>
+                </li>
+            </ul>
+        </aside>
+
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-10 hidden md:hidden"></div>
+
+        <main class="flex-1 w-full min-w-0">
+            <div class="max-w-6xl mx-auto space-y-4 sm:space-y-6">
+
+                <header class="bg-sky-100 rounded-lg p-4 sm:p-6 shadow-md text-center space-y-3 sm:space-y-4">
+                    <section class="space-y-1 sm:space-y-2">
+                        <h1 class="font-bold text-2xl sm:text-4xl text-slate-900 font-poppins">
+                            sewa shop
+                        </h1>
+                        <p class="text-xs sm:text-base text-slate-600 font-sans">
+                            Pusat sewa alat
+                        </p>
+                    </section>
+                </header>
+                <main class="flex-1 p-3 sm:p-6 md:p-8 w-full min-w-0">
+                    <div
+                        class="max-w-5xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 md:p-8">
+                        <header
+                            class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 sm:pb-6 border-b border-slate-100">
+                            <div>
+                                <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">
+                                    data kategori
+                                </h1>
+                                <p class="text-xs sm:text-sm text-slate-500 mt-1 tracking-tight">
+                                    Daftar persediaan barang dan harga toko Anda.
+                                </p>
+                            </div>
+                        </header>
+                        <section class="mt-4 sm:mt-6">
+                            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                                <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-500px">
+                                    <thead
+                                        class="bg-slate-100/80 text-slate-700 font-semibold uppercase tracking-wider text-xs border-b border-slate-200">
+                                        <tr>
+
+                                            <th scope="col" class="py-3 px-3 sm:px-4">id kategori</th>
+                                            <th scope="col" class="py-3 px-3 sm:px-4">Nama kategori</th>
+                                            <th scope="col" class="py-3 px-3 sm:px-4 text-center">deskripsi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabelkategori" class="divide-y divide-slate-200 bg-white">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                </main>
+            </div>
+        </main>
+    </div>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
