@@ -1,5 +1,10 @@
-const API_HOST = window.location.hostname || "localhost";
-const API_ORIGIN = `http://${API_HOST}:3000`;
+const API_PROTOCOL =
+  window.location.protocol === "https:" ? "https:" : "http:";
+
+const API_HOST = window.location.hostname;
+
+const API_ORIGIN = `${API_PROTOCOL}//${API_HOST}:3000`;
+
 const API_ALAT = `${API_ORIGIN}/api/alat`;
 const API_KATEGORI = `${API_ORIGIN}/api/kategori`;
 const API_PEMINJAMAN = `${API_ORIGIN}/api/peminjaman`;
@@ -7,18 +12,23 @@ const API_PEMINJAMAN = `${API_ORIGIN}/api/peminjaman`;
 function Dash() {
   window.location.href = "index.html";
 }
+
 function kat() {
   window.location.href = "kategori.html";
 }
+
 function alat() {
   window.location.href = "alat.html";
 }
+
 function tambahalt() {
   window.location.href = "tambah_alat.html";
 }
+
 function peminjaman() {
   window.location.href = "peminjaman.html";
 }
+
 function tmbhpeminjaman() {
   window.location.href = "tambah_peminjaman.html";
 }
@@ -35,21 +45,31 @@ function esc(value) {
 async function ambilData(url) {
   const response = await fetch(url);
   let result;
+
   try {
     result = await response.json();
   } catch (_) {
     result = {};
   }
+
   if (!response.ok) {
     throw new Error(result.message || `Permintaan gagal (${response.status})`);
   }
+
   return result;
 }
 
 function tanggalUntukInput(value) {
   if (!value) return "";
-  
   return String(value).slice(0, 10);
+}
+
+function tanggalHariIni() {
+  const sekarang = new Date();
+  const tahun = sekarang.getFullYear();
+  const bulan = String(sekarang.getMonth() + 1).padStart(2, "0");
+  const hari = String(sekarang.getDate()).padStart(2, "0");
+  return `${tahun}-${bulan}-${hari}`;
 }
 
 function tampilkanPesan(element, message, berhasil) {
@@ -60,7 +80,6 @@ function tampilkanPesan(element, message, berhasil) {
     : "text-sm text-red-700 p-2";
 }
 
-//  DAFTAR ALAT
 async function loadAlat() {
   const tabel = document.getElementById("tabelalat");
   if (!tabel) return;
@@ -100,7 +119,6 @@ async function loadAlat() {
   }
 }
 
-//  DAFTAR KATEGORI
 async function loadkategori() {
   const tabel = document.getElementById("tabelkategori");
   if (!tabel) return;
@@ -133,7 +151,6 @@ async function loadkategori() {
   }
 }
 
-//  DAFTAR PEMINJAMAN
 async function loadpeminjaman() {
   const tabel = document.getElementById("tabelpeminjaman");
   if (!tabel) return;
@@ -157,7 +174,7 @@ async function loadpeminjaman() {
                 <td class="p-3 font-semibold text-slate-900">${esc(item.nama_peminjam)}</td>
                 <td class="p-3">${esc(item.kelas)}</td>
                 <td class="p-3">${esc(tanggalUntukInput(item.tanggal_pinjam))}</td>
-                <td class="p-3">${esc(tanggalUntukInput(item.tanggal_kembali))}</td>
+                <td class="p-3">${esc(tanggalUntukInput(item.tanggal_kembali) || "-")}</td>
                 <td class="p-3">${esc(item.jumlah)}</td>
                 <td class="p-3">${esc(item.status)}</td>
                 <td class="p-3 whitespace-nowrap">
@@ -183,6 +200,7 @@ document
   ?.addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-action]");
     if (!button) return;
+
     const id = button.dataset.id;
 
     if (button.dataset.action === "edit-alat") {
@@ -192,14 +210,19 @@ document
 
     if (button.dataset.action === "hapus-alat") {
       if (!window.confirm("Yakin ingin menghapus alat ini?")) return;
+
       button.disabled = true;
+
       try {
         const response = await fetch(`${API_ALAT}/${encodeURIComponent(id)}`, {
           method: "DELETE",
         });
+
         const result = await response.json().catch(() => ({}));
+
         if (!response.ok)
           throw new Error(result.message || "Gagal menghapus alat.");
+
         alert(result.message || "Alat berhasil dihapus.");
         loadAlat();
       } catch (error) {
@@ -215,12 +238,14 @@ document
     const button = event.target.closest(
       'button[data-action="edit-peminjaman"]',
     );
+
     if (!button) return;
+
     window.location.href = `tambah_peminjaman.html?id=${encodeURIComponent(button.dataset.id)}`;
   });
 
-//  FORM TAMBAH / EDIT ALAT
 const formAlat = document.getElementById("form-alat");
+
 if (formAlat) {
   const messageArea = document.getElementById("pesan-alat");
   const params = new URLSearchParams(window.location.search);
@@ -231,6 +256,7 @@ if (formAlat) {
   if (editId) {
     if (title) title.textContent = "Edit alat";
     if (submitButton) submitButton.textContent = "Simpan perubahan";
+
     ambilData(`${API_ALAT}/${encodeURIComponent(editId)}`)
       .then((item) => {
         document.getElementById("nama").value = item.nama_alat || "";
@@ -250,12 +276,19 @@ if (formAlat) {
       });
   }
 
+  let sedangMenyimpanAlat = false;
+
   formAlat.addEventListener("submit", async (event) => {
     event.preventDefault();
+
+    if (sedangMenyimpanAlat) return;
+
+    const stokInput = document.getElementById("stok").value.trim();
+
     const alatData = {
       nama_alat: document.getElementById("nama").value.trim(),
       kondisi: document.getElementById("kondisi").value.trim(),
-      stok: Number(document.getElementById("stok").value),
+      stok: stokInput === "" ? NaN : Number(stokInput),
       lokasi: document.getElementById("lokasi").value.trim(),
       id_kategori: Number(document.getElementById("idKategori").value),
     };
@@ -273,6 +306,7 @@ if (formAlat) {
       );
       return;
     }
+
     if (!Number.isInteger(alatData.stok) || alatData.stok < 0) {
       tampilkanPesan(
         messageArea,
@@ -281,6 +315,9 @@ if (formAlat) {
       );
       return;
     }
+
+    sedangMenyimpanAlat = true;
+    if (submitButton) submitButton.disabled = true;
 
     try {
       const response = await fetch(
@@ -291,7 +328,9 @@ if (formAlat) {
           body: JSON.stringify(alatData),
         },
       );
+
       const result = await response.json().catch(() => ({}));
+
       if (!response.ok)
         throw new Error(result.message || "Gagal menyimpan alat.");
 
@@ -301,33 +340,50 @@ if (formAlat) {
           (editId ? "Alat berhasil diperbarui." : "Alat berhasil ditambahkan."),
         true,
       );
-      if (!editId) formAlat.reset();
-      else
+
+      if (!editId) {
+        formAlat.reset();
+      } else {
         window.setTimeout(() => {
           window.location.href = "alat.html";
         }, 700);
+      }
     } catch (error) {
       tampilkanPesan(
         messageArea,
         error.message || "Koneksi gagal. Periksa backend.",
         false,
       );
+    } finally {
+      sedangMenyimpanAlat = false;
+      if (submitButton) submitButton.disabled = false;
     }
   });
 }
 
-//  FORM TAMBAH / EDIT PEMINJAMAN
 const formPeminjaman = document.getElementById("form-peminjaman");
+
 if (formPeminjaman) {
   const messageArea = document.getElementById("pesan-peminjaman");
   const params = new URLSearchParams(window.location.search);
   const editId = params.get("id");
   const title = document.getElementById("modalTitle");
   const submitButton = formPeminjaman.querySelector('button[type="submit"]');
+  const statusInput = document.getElementById("status");
+  const tanggalKembaliInput = document.getElementById("tanggal-kembali");
+
+  statusInput?.addEventListener("change", () => {
+    if (statusInput.value === "Dikembalikan") {
+      tanggalKembaliInput.value = tanggalHariIni();
+    } else if (statusInput.value === "Dipinjam") {
+      tanggalKembaliInput.value = "";
+    }
+  });
 
   if (editId) {
     if (title) title.textContent = "Edit peminjaman";
     if (submitButton) submitButton.textContent = "Simpan perubahan";
+
     ambilData(`${API_PEMINJAMAN}/${encodeURIComponent(editId)}`)
       .then((item) => {
         document.getElementById("nama_peminjam").value =
@@ -336,11 +392,11 @@ if (formPeminjaman) {
         document.getElementById("tanggal-pinjam").value = tanggalUntukInput(
           item.tanggal_pinjam,
         );
+        document.getElementById("status").value = item.status || "";
         document.getElementById("tanggal-kembali").value = tanggalUntukInput(
           item.tanggal_kembali,
         );
         document.getElementById("jumlah").value = item.jumlah ?? "";
-        document.getElementById("status").value = item.status || "";
         document.getElementById("idalat").value = item.id_alat ?? "";
       })
       .catch((error) => {
@@ -352,15 +408,29 @@ if (formPeminjaman) {
       });
   }
 
+  let sedangMenyimpanPeminjaman = false;
+
   formPeminjaman.addEventListener("submit", async (event) => {
     event.preventDefault();
+
+    if (sedangMenyimpanPeminjaman) return;
+
+    const status = statusInput.value;
+    const inputTanggalKembali = tanggalKembaliInput.value;
+    const tanggalPinjam = document.getElementById("tanggal-pinjam").value;
+
     const peminjamanData = {
       nama_peminjam: document.getElementById("nama_peminjam").value.trim(),
       kelas: document.getElementById("kelas").value.trim(),
-      tanggal_pinjam: document.getElementById("tanggal-pinjam").value,
-      tanggal_kembali: document.getElementById("tanggal-kembali").value,
+      tanggal_pinjam: tanggalPinjam,
+      tanggal_kembali:
+        status === "Dikembalikan"
+          ? tanggalHariIni()
+          : status === "Terlambat"
+            ? inputTanggalKembali || null
+            : null,
       jumlah: Number(document.getElementById("jumlah").value),
-      status: document.getElementById("status").value,
+      status,
       id_alat: Number(document.getElementById("idalat").value),
     };
 
@@ -378,6 +448,7 @@ if (formPeminjaman) {
       );
       return;
     }
+
     if (
       peminjamanData.tanggal_kembali &&
       peminjamanData.tanggal_kembali < peminjamanData.tanggal_pinjam
@@ -389,6 +460,19 @@ if (formPeminjaman) {
       );
       return;
     }
+
+    if (
+      peminjamanData.status === "Dipinjam" &&
+      peminjamanData.tanggal_kembali
+    ) {
+      tampilkanPesan(
+        messageArea,
+        "Tanggal kembali harus kosong jika status Dipinjam.",
+        false,
+      );
+      return;
+    }
+
     if (
       !Number.isInteger(peminjamanData.jumlah) ||
       peminjamanData.jumlah <= 0
@@ -400,7 +484,9 @@ if (formPeminjaman) {
       );
       return;
     }
-    peminjamanData.tanggal_kembali = peminjamanData.tanggal_kembali || null;
+
+    sedangMenyimpanPeminjaman = true;
+    if (submitButton) submitButton.disabled = true;
 
     try {
       const response = await fetch(
@@ -413,7 +499,9 @@ if (formPeminjaman) {
           body: JSON.stringify(peminjamanData),
         },
       );
+
       const result = await response.json().catch(() => ({}));
+
       if (!response.ok)
         throw new Error(result.message || "Gagal menyimpan peminjaman.");
 
@@ -425,17 +513,23 @@ if (formPeminjaman) {
             : "Peminjaman berhasil ditambahkan."),
         true,
       );
-      if (!editId) formPeminjaman.reset();
-      else
+
+      if (!editId) {
+        formPeminjaman.reset();
+      } else {
         window.setTimeout(() => {
           window.location.href = "peminjaman.html";
         }, 700);
+      }
     } catch (error) {
       tampilkanPesan(
         messageArea,
         error.message || "Koneksi gagal. Periksa backend.",
         false,
       );
+    } finally {
+      sedangMenyimpanPeminjaman = false;
+      if (submitButton) submitButton.disabled = false;
     }
   });
 }
