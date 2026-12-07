@@ -99,7 +99,6 @@ async function loadAlat() {
         (item) => `
             <tr class="hover:bg-slate-50">
                 <td class="p-3">${esc(item.id_alat)}</td>
-                <td class="p-3">${esc(item.id_kategori)}</td>
                 <td class="p-3 font-semibold text-slate-900">${esc(item.nama_alat)}</td>
                 <td class="p-3">${esc(item.kondisi)}</td>
                 <td class="p-3">${esc(item.stok)}</td>
@@ -170,7 +169,6 @@ async function loadpeminjaman() {
         (item) => `
             <tr class="hover:bg-slate-50">
                 <td class="p-3">${esc(item.id_peminjaman)}</td>
-                <td class="p-3">${esc(item.id_alat)}</td>
                 <td class="p-3 font-semibold text-slate-900">${esc(item.nama_peminjam)}</td>
                 <td class="p-3">${esc(item.kelas)}</td>
                 <td class="p-3">${esc(tanggalUntukInput(item.tanggal_pinjam))}</td>
